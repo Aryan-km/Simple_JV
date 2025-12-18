@@ -1,0 +1,40 @@
+package com.cloudtracker.config;
+
+import java.io.InputStream;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.util.Properties;
+
+public class DatabaseConfig {
+
+    private static String url;
+    private static String username;
+    private static String password;
+
+    static {
+        try {
+            Properties props = new Properties();
+            InputStream is = DatabaseConfig.class
+                    .getClassLoader()
+                    .getResourceAsStream("db.properties");
+
+            props.load(is);
+
+            url = props.getProperty("db.url");
+            username = props.getProperty("db.username");
+            password = props.getProperty("db.password");
+
+            Class.forName("com.mysql.cj.jdbc.Driver");
+        } catch (Exception e) {
+            throw new RuntimeException("Failed to load DB config", e);
+        }
+    }
+
+    public static Connection getConnection() {
+        try {
+            return DriverManager.getConnection(url, username, password);
+        } catch (Exception e) {
+            throw new RuntimeException("DB connection failed", e);
+        }
+    }
+}
